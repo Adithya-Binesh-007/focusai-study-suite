@@ -231,12 +231,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_daily_upgrade: {
+        Args: { _upgrade_type: Database["public"]["Enums"]["upgrade_type"] }
+        Returns: {
+          credits_spent: number
+          uploads_added: number
+        }[]
+      }
+      complete_task: {
+        Args: { _task_id: string }
+        Returns: {
+          credits_awarded: number
+          task_id: string
+        }[]
+      }
+      consume_upload: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      increment_task_progress: {
+        Args: { _progress_type: string }
+        Returns: undefined
+      }
+      track_daily_streak: {
+        Args: never
+        Returns: {
+          bonus: number
+          streak: number
+        }[]
       }
     }
     Enums: {
