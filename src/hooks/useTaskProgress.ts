@@ -22,65 +22,10 @@ export function useTaskProgress() {
   const incrementProgress = useCallback(
     async (progressType: string) => {
       if (!user) return;
-
-      const today = new Date().toISOString().split("T")[0];
-
-      const { data: progressRows } = await supabase
-        .from("task_progress")
-        .select("*, tasks!inner(id, is_completed, title, credits_reward)")
-        .eq("user_id", user.id)
-        .eq("progress_type", progressType)
-        .eq("tracked_date", today);
-
-      if (!progressRows || progressRows.length === 0) return;
-
-      for (const row of progressRows) {
-        const task = (row as any).tasks;
-        if (task?.is_completed) continue;
-
-        const newCount = Math.min(row.current_count + 1, row.target_count);
-
-        await supabase
-          .from("task_progress")
-          .update({ current_count: newCount })
-          .eq("id", row.id);
-
-        // Auto-complete the task and award credits when target reached
-        if (newCount >= row.target_count && task) {
-          await supabase
-            .from("tasks")
-            .update({ is_completed: true })
-            .eq("id", task.id);
-
-          // Award credits
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("total_credits")
-            .eq("user_id", user.id)
-            .single();
-
-          if (profile) {
-            await supabase
-              .from("profiles")
-              .update({ total_credits: profile.total_credits + task.credits_reward })
-              .eq("user_id", user.id);
-          }
-
-          await supabase.from("credit_transactions").insert({
-            user_id: user.id,
-            amount: task.credits_reward,
-            type: "earned" as const,
-            description: `Completed task: ${task.title}`,
-          });
-
-          // Also increment "complete_tasks" progress for the meta-task
-          if (progressType !== "complete_tasks") {
-            // Recursively increment the "complete 5 other tasks" tracker
-            await incrementProgress("complete_tasks");
-          }
-        }
-      }
-
+      const { error } = await supabase.rpc("increment_task_progress", {
+        _progress_type: progressType,
+      });
+      if (error) return;
       queryClient.invalidateQueries({ queryKey: ["task-progress"] });
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["profile"] });

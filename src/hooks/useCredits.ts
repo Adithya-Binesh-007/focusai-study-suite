@@ -26,57 +26,12 @@ export function useCredits() {
   const upgrade = useMutation({
     mutationFn: async (upgradeType: "plus_5" | "plus_10") => {
       if (!user) throw new Error("Not authenticated");
-
-      const cost = upgradeType === "plus_5" ? 50 : 100;
-      const uploads = upgradeType === "plus_5" ? 5 : 10;
-      const today = new Date().toISOString().split("T")[0];
-
-      // Check if already used today
-      const { data: existing } = await supabase
-        .from("daily_upgrades")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("upgrade_type", upgradeType)
-        .eq("used_date", today);
-
-      if (existing && existing.length > 0) {
-        throw new Error("You already used this upgrade today");
-      }
-
-      // Check credits
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("total_credits, daily_uploads_remaining")
-        .eq("user_id", user.id)
-        .single();
-
-      if (!profile || profile.total_credits < cost) {
-        throw new Error("Not enough credits");
-      }
-
-      // Deduct and upgrade
-      await supabase
-        .from("profiles")
-        .update({
-          total_credits: profile.total_credits - cost,
-          daily_uploads_remaining: profile.daily_uploads_remaining + uploads,
-        })
-        .eq("user_id", user.id);
-
-      await supabase.from("daily_upgrades").insert([{
-        user_id: user.id,
-        upgrade_type: upgradeType,
-        used_date: today,
-      }]);
-
-      await supabase.from("credit_transactions").insert({
-        user_id: user.id,
-        amount: -cost,
-        type: "spent" as const,
-        description: `Upgraded: +${uploads} AI uploads`,
+      const { data, error } = await supabase.rpc("apply_daily_upgrade", {
+        _upgrade_type: upgradeType,
       });
-
-      return { uploads, cost };
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      return { uploads: row?.uploads_added ?? 0, cost: row?.credits_spent ?? 0 };
     },
     onSuccess: ({ uploads }) => {
       queryClient.invalidateQueries({ queryKey: ["profile"] });

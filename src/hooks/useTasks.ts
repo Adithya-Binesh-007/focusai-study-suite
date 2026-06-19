@@ -146,36 +146,10 @@ export function useTasks() {
       if (!user) throw new Error("Not authenticated");
       const task = tasks.find((t) => t.id === taskId);
       if (!task || task.is_completed) throw new Error("Task already completed");
+      if (!canComplete(task)) throw new Error("Task progress not yet complete");
 
-      if (!canComplete(task)) {
-        throw new Error("Task progress not yet complete");
-      }
-
-      const { error: taskError } = await supabase
-        .from("tasks")
-        .update({ is_completed: true })
-        .eq("id", taskId);
-      if (taskError) throw taskError;
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("total_credits")
-        .eq("user_id", user.id)
-        .single();
-      if (profile) {
-        await supabase
-          .from("profiles")
-          .update({ total_credits: profile.total_credits + task.credits_reward })
-          .eq("user_id", user.id);
-      }
-
-      await supabase.from("credit_transactions").insert({
-        user_id: user.id,
-        amount: task.credits_reward,
-        type: "earned" as const,
-        description: `Completed task: ${task.title}`,
-      });
-
+      const { error } = await supabase.rpc("complete_task", { _task_id: taskId });
+      if (error) throw error;
       return task;
     },
     onSuccess: (task) => {

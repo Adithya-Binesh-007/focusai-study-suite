@@ -183,13 +183,17 @@ export function useChat() {
     async (file: File): Promise<string | null> => {
       if (!user) return null;
 
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("daily_uploads_remaining")
-        .eq("user_id", user.id)
-        .single();
+      const ext = file.name.split(".").pop();
+      const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("chat-uploads").upload(path, file);
+      if (uploadError) {
+        toast({ title: "Upload Failed", description: uploadError.message, variant: "destructive" });
+        return null;
+      }
 
-      if (!profile || profile.daily_uploads_remaining <= 0) {
+      const { error: consumeError } = await supabase.rpc("consume_upload");
+      if (consumeError) {
+        await supabase.storage.from("chat-uploads").remove([path]);
         toast({
           title: "Daily Upload Limit Reached",
           description: "Use credits to upgrade your daily photo uploads",
@@ -197,19 +201,6 @@ export function useChat() {
         });
         return null;
       }
-
-      const ext = file.name.split(".").pop();
-      const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("chat-uploads").upload(path, file);
-      if (error) {
-        toast({ title: "Upload Failed", description: error.message, variant: "destructive" });
-        return null;
-      }
-
-      await supabase
-        .from("profiles")
-        .update({ daily_uploads_remaining: (profile.daily_uploads_remaining ?? 1) - 1 })
-        .eq("user_id", user.id);
       queryClient.invalidateQueries({ queryKey: ["profile"] });
 
       const { data: urlData } = supabase.storage.from("chat-uploads").getPublicUrl(path);
