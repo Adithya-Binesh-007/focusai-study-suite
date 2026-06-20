@@ -246,6 +246,26 @@ export type Database = {
         }[]
       }
       consume_upload: { Args: never; Returns: number }
+      ensure_daily_tasks: {
+        Args: never
+        Returns: {
+          created_at: string
+          credits_reward: number
+          description: string | null
+          difficulty: Database["public"]["Enums"]["task_difficulty"]
+          generated_date: string
+          id: string
+          is_completed: boolean
+          title: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "tasks"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
