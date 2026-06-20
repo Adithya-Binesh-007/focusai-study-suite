@@ -4,58 +4,12 @@ import { useAuth } from "@/lib/auth";
 import { toast } from "@/hooks/use-toast";
 import { TRACKABLE_TASKS } from "@/hooks/useTaskProgress";
 
-// On-site tasks (trackable within the app) — majority
-const ONSITE_TASKS = [
-  { title: "Ask AI 3 questions", description: "Use the AI Study Assistant to ask 3 study questions" },
-  { title: "Use Exam Mode", description: "Switch to Exam Mode and practice with AI-generated questions" },
-  { title: "Download AI notes as PDF", description: "Generate study notes with AI and download them as PDF" },
-  { title: "Start a new AI conversation", description: "Begin a fresh conversation with the AI assistant" },
-  { title: "Upload a photo to AI", description: "Upload a study photo and ask the AI to analyze it" },
-  { title: "Complete 5 other tasks", description: "Complete at least 5 other daily tasks today" },
-  { title: "Visit the Analytics page", description: "Check your study analytics and progress" },
-  { title: "Check your credit balance", description: "Visit the Credits page and review your balance" },
-];
-
-// Off-site tasks (manual/honor system) — fewer
-const OFFSITE_TASKS = [
-  { title: "Study for 30 minutes", description: "Focus on your weakest subject for 30 minutes" },
-  { title: "Read 10 pages", description: "Read 10 pages from your textbook" },
-  { title: "Solve 5 math problems", description: "Practice with 5 problems on paper" },
-  { title: "Revise yesterday's notes", description: "Go through notes from your last study session" },
-];
-
-type Difficulty = "easy" | "medium" | "difficult";
-
 interface TaskProgress {
   id: string;
   task_id: string;
   current_count: number;
   target_count: number;
   progress_type: string;
-}
-
-function generateDailyTasks(userId: string) {
-  const shuffledOnsite = [...ONSITE_TASKS].sort(() => Math.random() - 0.5).slice(0, 7);
-  const shuffledOffsite = [...OFFSITE_TASKS].sort(() => Math.random() - 0.5).slice(0, 3);
-  const allTasks = [...shuffledOnsite, ...shuffledOffsite].sort(() => Math.random() - 0.5);
-
-  const difficulties = ([
-    "easy", "easy", "easy", "easy",
-    "medium", "medium", "medium", "medium",
-    "difficult", "difficult",
-  ] as Difficulty[]).sort(() => Math.random() - 0.5);
-
-  const rewards: Record<Difficulty, number> = { easy: 5, medium: 10, difficult: 15 };
-
-  return allTasks.map((task, i) => ({
-    user_id: userId,
-    title: task.title,
-    description: task.description,
-    difficulty: difficulties[i],
-    credits_reward: rewards[difficulties[i]],
-    is_completed: false,
-    generated_date: new Date().toISOString().split("T")[0],
-  }));
 }
 
 export function useTasks() {
