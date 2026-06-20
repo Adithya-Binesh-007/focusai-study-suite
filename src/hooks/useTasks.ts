@@ -74,35 +74,12 @@ export function useTasks() {
         .eq("generated_date", today)
         .order("created_at");
       if (error) throw error;
+      if (data && data.length > 0) return data;
 
-      if (!data || data.length === 0) {
-        const newTasks = generateDailyTasks(user.id);
-        const { data: inserted, error: insertError } = await supabase
-          .from("tasks")
-          .insert(newTasks)
-          .select();
-        if (insertError) throw insertError;
-
-        // Create task_progress rows for trackable on-site tasks
-        if (inserted) {
-          const progressRows = inserted
-            .filter((t) => TRACKABLE_TASKS[t.title])
-            .map((t) => ({
-              user_id: user.id,
-              task_id: t.id,
-              current_count: 0,
-              target_count: TRACKABLE_TASKS[t.title].target,
-              progress_type: TRACKABLE_TASKS[t.title].type,
-              tracked_date: today,
-            }));
-          if (progressRows.length > 0) {
-            await supabase.from("task_progress").insert(progressRows);
-          }
-        }
-
-        return inserted || [];
-      }
-      return data;
+      // Generate daily tasks server-side (creates tasks + task_progress atomically)
+      const { data: generated, error: genError } = await supabase.rpc("ensure_daily_tasks");
+      if (genError) throw genError;
+      return generated || [];
     },
     enabled: !!user,
   });
