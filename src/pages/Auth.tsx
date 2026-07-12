@@ -16,8 +16,8 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // We use a fake email derived from username for Supabase Auth
-  const toEmail = (u: string) => `${u.toLowerCase().trim()}@focusai.local`;
+  // Generate a valid email from username
+  const toEmail = (u: string) => `${u.toLowerCase().trim()}@focusai.app`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
