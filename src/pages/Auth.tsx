@@ -32,18 +32,19 @@ export default function Auth() {
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate("/dashboard");
+        navigate(nextPath);
       } else {
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             data: { display_name: username },
+            emailRedirectTo: `${window.location.origin}${nextPath}`,
           },
         });
         if (error) throw error;
         toast({ title: "Account created!", description: "You can now sign in." });
-        navigate("/dashboard");
+        navigate(nextPath);
       }
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : "An error occurred";
