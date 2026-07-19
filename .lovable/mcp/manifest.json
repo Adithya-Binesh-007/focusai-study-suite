@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "sdk_version": "0.23.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://hcqbmthzneglfhwjhmed.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "focusai-mcp",
+      "version": "0.1.0",
+      "title": "FocusAI"
+    },
+    "tools": [
+      {
+        "name": "get_profile",
+        "title": "Get my FocusAI profile",
+        "description": "Returns the signed-in user's FocusAI profile: display name, total credits, remaining daily uploads, and current study streak.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_tasks",
+        "title": "List my tasks",
+        "description": "List the signed-in user's FocusAI study tasks. Optionally filter by completion state and limit the result count (default 20).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "only": {
+              "description": "Filter by completion state. Defaults to 'all'.",
+              "type": "string",
+              "enum": [
+                "all",
+                "open",
+                "completed"
+              ]
+            },
+            "limit": {
+              "description": "Max tasks to return (1-100). Default 20.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "ensure_daily_tasks",
+        "title": "Generate today's tasks",
+        "description": "Generate (or fetch) today's set of study tasks for the signed-in user. Safe to call repeatedly — returns the current day's tasks.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "complete_task",
+        "title": "Mark task complete",
+        "description": "Mark one of the signed-in user's tasks as completed. Awards the task's credits to the user and returns the updated credit total.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The task's UUID (from list_tasks)."
+            }
+          },
+          "required": [
+            "task_id"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
