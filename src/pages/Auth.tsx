@@ -15,6 +15,10 @@ export default function Auth() {
   
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+
+  const rawNext = params.get("next") ?? "";
+  const nextPath = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/dashboard";
 
   // We use a fake email derived from username for Supabase Auth
   const toEmail = (u: string) => `${u.toLowerCase().trim()}@focusai.local`;
