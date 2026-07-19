@@ -36,6 +36,7 @@ const App = () => (
               <Route path="/credits" element={<AppLayout><Credits /></AppLayout>} />
               <Route path="/analytics" element={<AppLayout><Analytics /></AppLayout>} />
               <Route path="/quiz" element={<AppLayout><Quiz /></AppLayout>} />
+              <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
