@@ -14,6 +14,7 @@ import Tasks from "./pages/Tasks";
 import Credits from "./pages/Credits";
 import Analytics from "./pages/Analytics";
 import Quiz from "./pages/Quiz";
+import OAuthConsent from "./pages/OAuthConsent";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -35,6 +36,7 @@ const App = () => (
               <Route path="/credits" element={<AppLayout><Credits /></AppLayout>} />
               <Route path="/analytics" element={<AppLayout><Analytics /></AppLayout>} />
               <Route path="/quiz" element={<AppLayout><Quiz /></AppLayout>} />
+              <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
